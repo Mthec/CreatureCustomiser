@@ -7,12 +7,13 @@ version = "0.1"
 val wurmServerFolder = "E:/Steam/steamapps/common/Wurm Unlimited/WurmServerLauncher/"
 
 repositories {
+    mavenLocal()
     mavenCentral()
 }
 
 dependencies {
-    implementation(fileTree(wurmServerFolder) { include("server.jar") })
-    implementation(fileTree(wurmServerFolder) { include("modlauncher.jar") })
+    implementation("com.wurmonline:server:1.9")
+    implementation("org.gotti.wurmunlimited:server-modlauncher:0.45")
     implementation(project(":BMLBuilder"))
 
     testImplementation(project(":WurmTestingHelper"))

@@ -13,7 +13,7 @@ public abstract class Database {
     private String dbString = "";
     private boolean created = false;
 
-    protected interface Execute {
+    public interface Execute {
         void run(Connection db) throws SQLException;
     }
 
