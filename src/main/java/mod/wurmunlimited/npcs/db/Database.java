@@ -9,7 +9,8 @@ import java.util.logging.Logger;
 
 public abstract class Database {
     private static final Logger logger = Logger.getLogger(FaceSetterDatabase.class.getName());
-    private final String dbString;
+    private final String dbName;
+    private String dbString = "";
     private boolean created = false;
 
     public interface Execute {
@@ -17,12 +18,14 @@ public abstract class Database {
     }
 
     protected Database(String dbName) {
-        dbString = "jdbc:sqlite:" + Constants.dbHost + "/sqlite/" + dbName;
+        this.dbName = dbName;
     }
 
     protected void execute(Execute execute) throws SQLException {
         Connection db = null;
         try {
+            if (dbString.isEmpty())
+                dbString = "jdbc:sqlite:" + Constants.dbHost + "/sqlite/" + dbName;
             db = DriverManager.getConnection(dbString);
             if (!created) {
                 doInit(db);
