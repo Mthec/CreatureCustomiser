@@ -49,8 +49,8 @@ public class FaceSetter {
         return database.getFaceFor(creature);
     }
 
-    public void setFaceFor(Creature creature, long face) throws SQLException {
-        database.setFaceFor(creature, face);
+    public boolean setFaceFor(Creature creature, long face) throws SQLException {
+        return database.setFaceFor(creature, face);
     }
 
     public void deleteFaceFor(Creature creature) {

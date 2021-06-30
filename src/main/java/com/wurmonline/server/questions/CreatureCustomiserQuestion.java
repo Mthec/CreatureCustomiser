@@ -38,8 +38,8 @@ public class CreatureCustomiserQuestion extends Question {
         this.model = model;
     }
 
-    protected boolean wasSelected(String id) {
-        String val = getAnswer().getProperty(id);
+    protected boolean wasConfirmed() {
+        String val = getAnswer().getProperty("confirm");
         return val != null && val.equals("true");
     }
 
@@ -64,8 +64,9 @@ public class CreatureCustomiserQuestion extends Question {
             }
         } else {
             try {
-                faceSetter.setFaceFor(creature, response.face);
-                getResponder().getCommunicator().sendNormalServerMessage(creature.getName() + FACE_CHANGE_SUCCESS);
+                if (faceSetter.setFaceFor(creature, response.face)) {
+                    getResponder().getCommunicator().sendNormalServerMessage(creature.getName() + FACE_CHANGE_SUCCESS);
+                }
             } catch (SQLException e) {
                 getResponder().getCommunicator().sendNormalServerMessage(creature.getName() + FACE_CHANGE_FAILURE);
                 logger.warning("Failed to set face (" + response.face + ") for (" + creature.getWurmId() + ").");
@@ -95,7 +96,7 @@ public class CreatureCustomiserQuestion extends Question {
     public void answer(Properties answers) {
         setAnswer(answers);
 
-        if (wasSelected("confirm")) {
+        if (wasConfirmed()) {
             checkSaveModel(creature);
         }
     }

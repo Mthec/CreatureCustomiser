@@ -88,7 +88,7 @@ public class FaceSetterDatabase extends Database {
         }
     }
 
-    public void setFaceFor(Creature creature, long face) throws SQLException {
+    public boolean setFaceFor(Creature creature, long face) throws SQLException {
         Long maybeFace = faces.get(creature);
         if (maybeFace == null || face != maybeFace) {
             execute(db -> {
@@ -104,7 +104,11 @@ public class FaceSetterDatabase extends Database {
             if (currentTile != null) {
                 currentTile.setNewFace(creature);
             }
+
+            return true;
         }
+
+        return false;
     }
 
     public void deleteFaceFor(Creature creature) {
