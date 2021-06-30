@@ -9,7 +9,7 @@ import java.util.Properties;
 import java.util.Random;
 import java.util.logging.Logger;
 
-public class FaceSetterQuestionHelper extends AbstractCreatureCustomiserQuestionHelper {
+public class FaceSetterQuestionPart extends AbstractCreatureCustomiserQuestionPart {
     static class FaceResponse {
         public final long face;
         public final boolean wasRandom;
@@ -22,12 +22,12 @@ public class FaceSetterQuestionHelper extends AbstractCreatureCustomiserQuestion
         }
     }
 
-    private static final Logger logger = Logger.getLogger(FaceSetterQuestionHelper.class.getName());
+    private static final Logger logger = Logger.getLogger(FaceSetterQuestionPart.class.getName());
     private static final Random r = new Random();
     private static final int faceMaxChars = Long.toString(Long.MAX_VALUE).length();
     private final String face;
 
-    public FaceSetterQuestionHelper(FaceSetter faceSetter, @Nullable Creature creature) {
+    public FaceSetterQuestionPart(FaceSetter faceSetter, @Nullable Creature creature) {
         String modelName;
         if (creature == null) {
             face = "";

@@ -82,7 +82,7 @@ public class FaceSetter {
         DestroyHandler.addListener(FaceSetter::onDestroy);
     }
 
-    static void onDestroy(Object creature) {
+    public static void onDestroy(Object creature) {
         for (FaceSetter faceSetter : faceSetters) {
             faceSetter.actualOnDestroy(creature);
         }

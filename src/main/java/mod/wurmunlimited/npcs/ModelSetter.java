@@ -45,7 +45,7 @@ public class ModelSetter {
         DestroyHandler.addListener(ModelSetter::onDestroy);
     }
 
-    static void onDestroy(Object creature) {
+    public static void onDestroy(Object creature) {
         for (ModelSetter modelSetter : modelSetters) {
             modelSetter.actualOnDestroy(creature);
         }

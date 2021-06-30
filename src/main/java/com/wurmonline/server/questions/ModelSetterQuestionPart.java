@@ -1,7 +1,6 @@
 package com.wurmonline.server.questions;
 
 import com.wurmonline.server.creatures.Creature;
-import com.wurmonline.shared.util.StringUtilities;
 import mod.wurmunlimited.bml.BML;
 import mod.wurmunlimited.npcs.ModelSetter;
 import org.jetbrains.annotations.Nullable;
@@ -14,7 +13,7 @@ import java.util.logging.Logger;
 import static mod.wurmunlimited.npcs.ModelSetter.HUMAN_MODEL_NAME;
 import static mod.wurmunlimited.npcs.ModelSetter.TRADER_MODEL_NAME;
 
-public class ModelSetterQuestionHelper extends AbstractCreatureCustomiserQuestionHelper {
+public class ModelSetterQuestionPart extends AbstractCreatureCustomiserQuestionPart {
     public static class NoValidModelException extends Exception {
         public final String modelName;
         public final ModelOption[] options;
@@ -26,30 +25,18 @@ public class ModelSetterQuestionHelper extends AbstractCreatureCustomiserQuestio
         }
     }
 
-    public enum ModelOption {
-        DEFAULT, TRADER, HUMAN, CUSTOM;
-
-        private final String id;
-        private final String label;
-
-        ModelOption() {
-            id = this.name().toLowerCase();
-            label = StringUtilities.raiseFirstLetter(id);
-        }
-    }
-
-    private static final Logger logger = Logger.getLogger(ModelSetterQuestionHelper.class.getName());
+    private static final Logger logger = Logger.getLogger(ModelSetterQuestionPart.class.getName());
     private final ModelOption modelOption;
     private final String customModel;
     private final List<ModelOption> options;
 
-    public ModelSetterQuestionHelper(ModelOption... options) {
+    public ModelSetterQuestionPart(ModelOption... options) {
         this.modelOption = options[0];
         this.customModel = "";
         this.options = Arrays.asList(options);
     }
 
-    public ModelSetterQuestionHelper(ModelSetter modelSetter, @Nullable Creature creature, ModelOption... options) throws NoValidModelException {
+    public ModelSetterQuestionPart(ModelSetter modelSetter, @Nullable Creature creature, ModelOption... options) throws NoValidModelException {
         this.options = Arrays.asList(options);
         if (creature == null) {
             this.modelOption = options[0];
