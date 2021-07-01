@@ -18,6 +18,7 @@ public class ModelSetter {
     public static final String MODEL_CHANGE_SUCCESS = "'s body seems to shift about and takes a new form.";
     public static final String MODEL_CHANGE_FAILURE = "'s body seems to shift about, but then returns as it was.";
     private static final List<ModelSetter> modelSetters = new ArrayList<>();
+    private static boolean didInit = false;
     private final ModelSetterDatabase database;
     private final IsApplicableCreature isApplicable;
 
@@ -36,13 +37,17 @@ public class ModelSetter {
     }
 
     public static void init(HookManager manager) {
-        manager.registerHook("com.wurmonline.server.creatures.Creature",
-                "getModelName",
-                "()Ljava/lang/String;",
-                () -> ModelSetter::getModelName);
+        if (!didInit) {
+            manager.registerHook("com.wurmonline.server.creatures.Creature",
+                    "getModelName",
+                    "()Ljava/lang/String;",
+                    () -> ModelSetter::getModelName);
 
-        destroyHandlerInit(manager);
-        DestroyHandler.addListener(ModelSetter::onDestroy);
+            destroyHandlerInit(manager);
+            DestroyHandler.addListener(ModelSetter::onDestroy);
+
+            didInit = true;
+        }
     }
 
     public static void onDestroy(Object creature) {
@@ -87,5 +92,9 @@ public class ModelSetter {
         }
 
         return null;
+    }
+
+    public static boolean isApplicable(Creature creature) {
+        return modelSetters.stream().anyMatch(it -> it.isApplicable.isApplicableCreature(creature));
     }
 }

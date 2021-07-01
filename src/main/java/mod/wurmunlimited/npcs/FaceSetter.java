@@ -24,6 +24,7 @@ public class FaceSetter {
     public static final String FACE_CHANGE_SUCCESS = "'s face seems to shift about and takes a new form.";
     public static final String FACE_CHANGE_FAILURE = "'s face seems to shift about, but then returns as it was.";
     private static final List<FaceSetter> faceSetters = new ArrayList<>();
+    private static boolean didInit = false;
     private final FaceSetters settingFaces = new FaceSetters();
     private final FaceSetterDatabase database;
     private final IsApplicableCreature isApplicable;
@@ -58,28 +59,32 @@ public class FaceSetter {
     }
 
     public static void init(HookManager manager) {
-        manager.registerHook("com.wurmonline.server.creatures.Creature",
-                "getFace",
-                "()J",
-                () -> FaceSetter::getFace);
+        if (!didInit) {
+            manager.registerHook("com.wurmonline.server.creatures.Creature",
+                    "getFace",
+                    "()J",
+                    () -> FaceSetter::getFace);
 
-        manager.registerHook("com.wurmonline.server.creatures.Creature",
-                "getBlood",
-                "()B",
-                () -> FaceSetter::getBlood);
+            manager.registerHook("com.wurmonline.server.creatures.Creature",
+                    "getBlood",
+                    "()B",
+                    () -> FaceSetter::getBlood);
 
-        manager.registerHook("com.wurmonline.server.creatures.Communicator",
-                "sendNewCreature",
-                "(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;FFFJFBZZZBJBZZB)V",
-                () -> FaceSetter::sendNewCreature);
+            manager.registerHook("com.wurmonline.server.creatures.Communicator",
+                    "sendNewCreature",
+                    "(JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;FFFJFBZZZBJBZZB)V",
+                    () -> FaceSetter::sendNewCreature);
 
-        manager.registerHook("com.wurmonline.server.creatures.Communicator",
-                "reallyHandle_CMD_NEW_FACE",
-                "(Ljava/nio/ByteBuffer;)V",
-                () -> FaceSetter::setFace);
+            manager.registerHook("com.wurmonline.server.creatures.Communicator",
+                    "reallyHandle_CMD_NEW_FACE",
+                    "(Ljava/nio/ByteBuffer;)V",
+                    () -> FaceSetter::setFace);
 
-        destroyHandlerInit(manager);
-        DestroyHandler.addListener(FaceSetter::onDestroy);
+            destroyHandlerInit(manager);
+            DestroyHandler.addListener(FaceSetter::onDestroy);
+
+            didInit = true;
+        }
     }
 
     public static void onDestroy(Object creature) {
