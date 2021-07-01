@@ -7,7 +7,9 @@ import com.wurmonline.server.items.Item;
 import com.wurmonline.server.items.ItemList;
 import com.wurmonline.server.players.Player;
 import mod.wurmunlimited.WurmObjectsFactory;
+import mod.wurmunlimited.npcs.CanGive;
 import mod.wurmunlimited.npcs.FaceSetter;
+import mod.wurmunlimited.npcs.IsApplicableCreature;
 import mod.wurmunlimited.npcs.ModelSetter;
 import org.gotti.wurmunlimited.modloader.ReflectionUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 import static mod.wurmunlimited.Assert.*;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -45,8 +48,15 @@ public class CustomiserPlayerGiveTests {
         ReflectionUtil.<List<ModelSetter>>getPrivateField(null, ModelSetter.class.getDeclaredField("modelSetters")).clear();
 
         factory = new WurmObjectsFactory();
+
+        ReflectionUtil.<Map<IsApplicableCreature, CanGive>>getPrivateField(null, CustomiserPlayerGiveAction.class.getDeclaredField("listeners")).clear();
+        CustomiserPlayerGiveAction.register(Creature::isHuman, new CanGive() {
+            @Override
+            public boolean canGive(Creature performer, Item source, Creature target) {
+                return performer.getPower() < 2 && isWearable(source);
+            }
+        });
         if (give == null) {
-            CustomiserPlayerGiveAction.register();
             give = ReflectionUtil.getPrivateField(null, CustomiserPlayerGiveAction.class.getDeclaredField("instance"));
         }
 
@@ -206,6 +216,37 @@ public class CustomiserPlayerGiveTests {
 
         assertTrue(player.getInventory().getItems().contains(item));
         assertFalse(creature.getInventory().getItems().contains(item));
+        assertThat(creature, isNotWearing(item));
+    }
+
+    @Test
+    public void testCustomCanGive() throws NoSuchFieldException, IllegalAccessException {
+        ReflectionUtil.<Map<IsApplicableCreature, CanGive>>getPrivateField(null, CustomiserPlayerGiveAction.class.getDeclaredField("listeners")).clear();
+        assert item.isArmour();
+        CustomiserPlayerGiveAction.register(Creature::isHuman, (performer, source, target) -> false);
+        Action action = mock(Action.class);
+        assertTrue(give.action(action, player, item, creature, give.getActionId(), (actionTime + 1) / 10f));
+        verify(action, never()).setTimeLeft(actionTime);
+        assertThat(player, didNotReceiveMessageContaining("start to give " + item.getNameWithGenus()));
+        verify(player.getCurrentTile(), never()).sendActionControl(player, "Giving to " + creature.getName(), true, actionTime);
+
+        assertTrue(player.getInventory().getItems().contains(item));
+        assertFalse(creature.getInventory().getItems().contains(item));
+        assertThat(creature, isNotWearing(item));
+    }
+
+    @Test
+    public void testCustomCanGiveNotWearable() throws NoSuchFieldException, IllegalAccessException {
+        ReflectionUtil.<Map<IsApplicableCreature, CanGive>>getPrivateField(null, CustomiserPlayerGiveAction.class.getDeclaredField("listeners")).clear();
+        item = factory.createNewItem(ItemList.mead);
+        player.getInventory().insertItem(item);
+        assert !item.isArmour();
+        CustomiserPlayerGiveAction.register(Creature::isHuman, (performer, source, target) -> true);
+        Action action = mock(Action.class);
+        assertTrue(give.action(action, player, item, creature, give.getActionId(), (actionTime + 1) / 10f));
+
+        assertFalse(player.getInventory().getItems().contains(item));
+        assertTrue(creature.getInventory().getItems().contains(item));
         assertThat(creature, isNotWearing(item));
     }
 }

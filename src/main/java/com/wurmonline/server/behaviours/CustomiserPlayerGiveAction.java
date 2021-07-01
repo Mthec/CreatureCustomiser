@@ -4,14 +4,20 @@ import com.wurmonline.server.Server;
 import com.wurmonline.server.creatures.Creature;
 import com.wurmonline.server.items.Item;
 import com.wurmonline.server.tutorial.MissionTriggers;
-import mod.wurmunlimited.npcs.ModelSetter;
+import mod.wurmunlimited.npcs.CanGive;
+import mod.wurmunlimited.npcs.IsApplicableCreature;
 import org.gotti.wurmunlimited.modsupport.actions.*;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CustomiserPlayerGiveAction implements ModAction, ActionPerformer, BehaviourProvider {
     private static final int actionTime = 70;
+    private static final Map<IsApplicableCreature, CanGive> listeners = new HashMap<>();
     private static CustomiserPlayerGiveAction instance = null;
     private final short actionId;
     private final List<ActionEntry> giveEntry;
@@ -24,20 +30,39 @@ public class CustomiserPlayerGiveAction implements ModAction, ActionPerformer, B
         giveEntry = Collections.singletonList(actionEntry);
     }
 
-    public static void register() {
+    public static void register(IsApplicableCreature isApplicable, CanGive canGive) {
+        listeners.put(isApplicable, canGive);
         if (instance == null) {
             instance = new CustomiserPlayerGiveAction();
             ModActions.registerAction(instance);
         }
     }
 
-    private boolean wearable(Item item) {
-        return item.isArmour() || item.isWeapon() || item.isShield();
+    public static Object alterBehavioursFor(Object o, Method method, Object[] args) throws InvocationTargetException, IllegalAccessException {
+        Creature target = (Creature)args[2];
+        //noinspection unchecked
+        List<ActionEntry> entries = (List<ActionEntry>)method.invoke(o, args);
+
+        if (listeners.keySet().stream().anyMatch(it -> it.isApplicableCreature(target))) {
+            entries.removeIf(it -> it.getNumber() == Actions.GIVE);
+        }
+
+        return entries;
+    }
+
+    private boolean shouldGive(Creature performer, Item source, Creature target) {
+        for (Map.Entry<IsApplicableCreature, CanGive> entry : listeners.entrySet()) {
+            if (entry.getKey().isApplicableCreature(target) && entry.getValue().canGive(performer, source, target)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
     public List<ActionEntry> getBehavioursFor(Creature performer, Item subject, Creature target) {
-        if (performer.getPower() < 2 && ModelSetter.isApplicable(target) && wearable(subject) && subject.getOwnerId() == performer.getWurmId()) {
+        if (shouldGive(performer, subject, target) && subject.getOwnerId() == performer.getWurmId()) {
             return giveEntry;
         }
 
@@ -46,7 +71,7 @@ public class CustomiserPlayerGiveAction implements ModAction, ActionPerformer, B
 
     @Override
     public boolean action(Action action, Creature performer, Item source, Creature target, short num, float counter) {
-        if (num == actionId && performer.getPower() < 2 && ModelSetter.isApplicable(target) && !source.deleted && !source.isNoDrop() && wearable(source) && source.getOwnerId() == performer.getWurmId()) {
+        if (num == actionId && shouldGive(performer, source, target) && !source.deleted && !source.isNoDrop() && source.getOwnerId() == performer.getWurmId()) {
             if (counter == 1) {
                 action.setTimeLeft(actionTime);
                 performer.getCommunicator().sendNormalServerMessage("You start to give " + source.getNameWithGenus() + " to " + target.getName() + ".  You cannot get it back!");
