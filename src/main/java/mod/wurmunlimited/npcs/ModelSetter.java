@@ -54,7 +54,7 @@ public class ModelSetter {
 
             manager.registerHook("com.wurmonline.server.behaviours.CreatureBehaviour",
                     "getBehavioursFor",
-                    " (Lcom/wurmonline/server/creatures/Creature;Lcom/wurmonline/server/items/Item;Lcom/wurmonline/server/creatures/Creature;)Ljava/util/List<Lcom/wurmonline/server/behaviours/ActionEntry;>;",
+                    "(Lcom/wurmonline/server/creatures/Creature;Lcom/wurmonline/server/items/Item;Lcom/wurmonline/server/creatures/Creature;)Ljava/util/List;",
                     () -> CustomiserPlayerGiveAction::alterBehavioursFor);
 
             manager.registerHook("com.wurmonline.server.creatures.Creature",
