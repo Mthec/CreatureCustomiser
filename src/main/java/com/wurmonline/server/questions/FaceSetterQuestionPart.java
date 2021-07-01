@@ -11,23 +11,26 @@ import java.util.logging.Logger;
 
 public class FaceSetterQuestionPart extends AbstractCreatureCustomiserQuestionPart {
     static class FaceResponse {
+
         public final long face;
         public final boolean wasRandom;
         public final boolean wasError;
-
         private FaceResponse(long face, boolean wasRandom, boolean wasError) {
             this.face = face;
             this.wasRandom = wasRandom;
             this.wasError = wasError;
         }
+
     }
 
+    private final Creature creature;
     private static final Logger logger = Logger.getLogger(FaceSetterQuestionPart.class.getName());
     private static final Random r = new Random();
     private static final int faceMaxChars = Long.toString(Long.MAX_VALUE).length();
     private final String face;
 
     public FaceSetterQuestionPart(FaceSetter faceSetter, @Nullable Creature creature) {
+        this.creature = creature;
         String modelName;
         if (creature == null) {
             face = "";
@@ -54,17 +57,25 @@ public class FaceSetterQuestionPart extends AbstractCreatureCustomiserQuestionPa
         boolean faceWasRandom = true;
         boolean wasError = false;
         if (faceString.isEmpty()) {
-            face = r.nextLong();
+            face = getNewFace();
         } else {
             try {
                 face = Long.parseLong(faceString);
                 faceWasRandom = false;
             } catch (NumberFormatException e) {
                 wasError = true;
-                face = r.nextLong();
+                face = getNewFace();
             }
         }
 
         return new FaceResponse(face, faceWasRandom, wasError);
+    }
+
+    private long getNewFace() {
+        if (creature != null) {
+            return creature.getWurmId();
+        }
+
+        return r.nextLong();
     }
 }
