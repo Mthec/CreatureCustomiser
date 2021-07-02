@@ -6,21 +6,23 @@ import com.wurmonline.server.creatures.Creature;
 import com.wurmonline.server.creatures.CreatureTemplateIds;
 import com.wurmonline.server.items.Item;
 import com.wurmonline.server.items.ItemsPackageFactory;
+import org.gotti.wurmunlimited.modloader.classhooks.HookManager;
 import org.junit.jupiter.api.Test;
 import org.mockito.stubbing.Answer;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.sql.SQLException;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class ModSetterTests extends ModSetterTest {
+public class ModelSetterTests extends ModelSetterTest {
     @Test
     void testGetModelNameMale() throws InvocationTargetException, IllegalAccessException {
         Method method = mock(Method.class);
-        assertEquals(customModelMale, ModelSetter.getModelName(creature, method, new Object[0]));
+        assertEquals(ModelSetter.HUMAN_MODEL_NAME + ".male", ModelSetter.getModelName(creature, method, new Object[0]));
         verify(method, never()).invoke(any(), any());
     }
 
@@ -28,7 +30,7 @@ public class ModSetterTests extends ModSetterTest {
     void testGetModelNameFemale() throws InvocationTargetException, IllegalAccessException {
         creature.setSex((byte)1, false);
         Method method = mock(Method.class);
-        assertEquals(customModelFemale, ModelSetter.getModelName(creature, method, new Object[0]));
+        assertEquals(ModelSetter.HUMAN_MODEL_NAME + ".female", ModelSetter.getModelName(creature, method, new Object[0]));
         verify(method, never()).invoke(any(), any());
     }
 
@@ -37,7 +39,7 @@ public class ModSetterTests extends ModSetterTest {
         Method method = mock(Method.class);
         Creature creature = factory.createNewCreature(CreatureTemplateIds.HUMAN_CID);
         String templateModel = creature.getTemplate().getModelName();
-        assert !templateModel.equals(customModelMale);
+        assert !templateModel.equals(ModelSetter.HUMAN_MODEL_NAME + ".male");
         assertEquals(templateModel + ".male", ModelSetter.getModelName(creature, method, new Object[0]));
         verify(method, never()).invoke(any(), any());
     }
@@ -46,10 +48,10 @@ public class ModSetterTests extends ModSetterTest {
     void testGetModelNameChanged() throws InvocationTargetException, IllegalAccessException, SQLException {
         String anotherModel = "another.model";
         Method method = mock(Method.class);
-        assertEquals(customModelMale, ModelSetter.getModelName(creature, method, new Object[0]));
+        assertEquals(ModelSetter.HUMAN_MODEL_NAME + ".male", ModelSetter.getModelName(creature, method, new Object[0]));
 
         database.setModelFor(creature, anotherModel);
-        assertEquals(anotherModel + ".male", ModelSetter.getModelName(creature, method, new Object[0]));
+        assertEquals(anotherModel, ModelSetter.getModelName(creature, method, new Object[0]));
         verify(method, never()).invoke(any(), any());
     }
 
@@ -68,7 +70,7 @@ public class ModSetterTests extends ModSetterTest {
     void testDestroy() throws InvocationTargetException, IllegalAccessException {
         Method method = mock(Method.class);
         Object[] args = new Object[0];
-        assertEquals(customModelMale, ModelSetter.getModelName(creature, method, args));
+        assertEquals(ModelSetter.HUMAN_MODEL_NAME + ".male", ModelSetter.getModelName(creature, method, args));
         verify(method, never()).invoke(any(), any());
 
         DestroyHandler.destroy(creature, method, args);
@@ -83,7 +85,12 @@ public class ModSetterTests extends ModSetterTest {
         Item destroy = factory.createNewItem();
         creature.getInventory().insertItem(save);
         creature.getInventory().insertItem(destroy);
-        new ModelSetter(it -> it == creature, new WearItems() {
+        ModelSetter.init(HookManager.getInstance(), new WearItems() {
+            @Override
+            public boolean isApplicableCreature(Creature c) {
+                return c == creature;
+            }
+
             Item item;
 
             @Override
@@ -102,13 +109,13 @@ public class ModSetterTests extends ModSetterTest {
             public void afterWearing(Creature creature) {
                 creature.getInventory().insertItem(item);
             }
-        }, modelSetterDbName);
+        });
         assert !creature.isHuman();
         Method method = mock(Method.class);
         Object[] args = new Object[0];
         doAnswer((Answer<Void>)invocation -> {
             Creature creature1 = invocation.getArgument(0);
-            creature1.getInventory().getItems().forEach(it -> Items.destroyItem(it.getWurmId()));
+            Arrays.stream(creature1.getInventory().getItemsAsArray()).forEach(it -> Items.destroyItem(it.getWurmId()));
             return null;
         }).when(method).invoke(creature, args);
         assertNull(ModelSetter.wearItems(creature, method, args));

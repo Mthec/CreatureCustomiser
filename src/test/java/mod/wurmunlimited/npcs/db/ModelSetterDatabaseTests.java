@@ -2,7 +2,8 @@ package mod.wurmunlimited.npcs.db;
 
 import com.wurmonline.server.creatures.Creature;
 import com.wurmonline.server.creatures.CreatureTemplateIds;
-import mod.wurmunlimited.npcs.ModSetterTest;
+import mod.wurmunlimited.npcs.ModelSetterTest;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.PreparedStatement;
@@ -12,7 +13,14 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class ModelSetterDatabaseTests extends ModSetterTest {
+public class ModelSetterDatabaseTests extends ModelSetterTest {
+    @BeforeEach
+    @Override
+    protected void setUp() throws Exception {
+        super.setUp();
+        database.setModelFor(creature, customModel);
+    }
+
     @Test
     void testLoadModels() throws SQLException {
         Map<Creature, String> models = new HashMap<>();

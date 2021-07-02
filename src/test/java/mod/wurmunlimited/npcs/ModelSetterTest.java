@@ -15,11 +15,9 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.List;
 
-public abstract class ModSetterTest {
+public abstract class ModelSetterTest {
     protected static final String modelSetterDbName = "models.db";
     protected static final String customModel = "some.model";
-    protected static final String customModelMale = customModel + ".male";
-    protected static final String customModelFemale = customModel + ".female";
     protected WurmObjectsFactory factory;
     protected Creature creature;
     protected ModelSetter mod;
@@ -48,12 +46,12 @@ public abstract class ModSetterTest {
         }
 
         ReflectionUtil.<List<ModelSetter>>getPrivateField(null, ModelSetter.class.getDeclaredField("modelSetters")).clear();
+        ReflectionUtil.<List<ModelSetter>>getPrivateField(null, ModelSetter.class.getDeclaredField("wearItems")).clear();
 
         factory = new WurmObjectsFactory();
         creature = factory.createNewCreature(CreatureTemplateIds.HUMAN_CID);
         mod = new ModelSetter(Creature::isHuman, modelSetterDbName);
         database = ReflectionUtil.getPrivateField(mod, ModelSetter.class.getDeclaredField("database"));
-        database.setModelFor(creature, customModel);
     }
 
     @BeforeAll

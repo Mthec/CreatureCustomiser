@@ -9,9 +9,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static mod.wurmunlimited.npcs.DestroyHandler.destroyHandlerInit;
 
@@ -21,15 +19,10 @@ public class ModelSetter {
     public static final String MODEL_CHANGE_SUCCESS = "'s body seems to shift about and takes a new form.";
     public static final String MODEL_CHANGE_FAILURE = "'s body seems to shift about, but then returns as it was.";
     private static final List<ModelSetter> modelSetters = new ArrayList<>();
-    private static final Map<IsApplicableCreature, WearItems> wearItems = new HashMap<>();
+    private static final List<WearItems> wearItems = new ArrayList<>();
     private static boolean didInit = false;
     private final ModelSetterDatabase database;
     private final IsApplicableCreature isApplicable;
-
-    public ModelSetter(IsApplicableCreature isApplicable, WearItems wearItemsOverride, String dbName) {
-        this(isApplicable, dbName);
-        wearItems.put(isApplicable, wearItemsOverride);
-    }
 
     public ModelSetter(IsApplicableCreature isApplicable, String dbName) {
         database = new ModelSetterDatabase(dbName);
@@ -67,6 +60,11 @@ public class ModelSetter {
 
             didInit = true;
         }
+    }
+
+    public static void init(HookManager manager, WearItems wearItemsOverride) {
+        init(manager);
+        wearItems.add(wearItemsOverride);
     }
 
     public static void onDestroy(Object creature) {
@@ -116,11 +114,10 @@ public class ModelSetter {
     static Object wearItems(Object o, Method method, Object[] args) throws InvocationTargetException, IllegalAccessException {
         Creature creature = (Creature)o;
         List<WearItems> waiters = new ArrayList<>();
-        for (Map.Entry<IsApplicableCreature, WearItems> entry : wearItems.entrySet()) {
-            if (entry.getKey().isApplicableCreature(creature)) {
-                WearItems wear = entry.getValue();
-                wear.beforeWearing(creature);
-                waiters.add(wear);
+        for (WearItems entry : wearItems) {
+            if (entry.isApplicableCreature(creature)) {
+                entry.beforeWearing(creature);
+                waiters.add(entry);
             }
         }
 

@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 public class CustomiserPlayerGiveTests {
-    private static final int actionTime = 70;
+    private static final int actionTime = 30;
     private static final String dbName = "db.db";
     private WurmObjectsFactory factory;
     private static CustomiserPlayerGiveAction give = null;

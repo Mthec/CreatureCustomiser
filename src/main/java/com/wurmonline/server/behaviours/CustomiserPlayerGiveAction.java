@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 public class CustomiserPlayerGiveAction implements ModAction, ActionPerformer, BehaviourProvider {
-    private static final int actionTime = 70;
+    private static final int actionTime = 30;
     private static final Map<IsApplicableCreature, CanGive> listeners = new HashMap<>();
     private static CustomiserPlayerGiveAction instance = null;
     private final short actionId;
@@ -39,12 +39,13 @@ public class CustomiserPlayerGiveAction implements ModAction, ActionPerformer, B
     }
 
     public static Object alterBehavioursFor(Object o, Method method, Object[] args) throws InvocationTargetException, IllegalAccessException {
+        Item item = (Item)args[1];
         Creature target = (Creature)args[2];
         //noinspection unchecked
         List<ActionEntry> entries = (List<ActionEntry>)method.invoke(o, args);
 
         if (listeners.keySet().stream().anyMatch(it -> it.isApplicableCreature(target))) {
-            entries.removeIf(it -> it.getNumber() == Actions.GIVE);
+            entries.removeIf(it -> it.getNumber() == Actions.GIVE && MissionTriggers.getMissionTriggersWith(item.getTemplateId(), Actions.GIVE, target.getWurmId()).length == 0);
         }
 
         return entries;
@@ -74,13 +75,14 @@ public class CustomiserPlayerGiveAction implements ModAction, ActionPerformer, B
         if (num == actionId && shouldGive(performer, source, target) && !source.deleted && !source.isNoDrop() && source.getOwnerId() == performer.getWurmId()) {
             if (counter == 1) {
                 action.setTimeLeft(actionTime);
-                performer.getCommunicator().sendNormalServerMessage("You start to give " + source.getNameWithGenus() + " to " + target.getName() + ".  You cannot get it back!");
+                performer.getCommunicator().sendNormalServerMessage("You start to give " + source.getNameWithGenus() + " to " + target.getName() + ".");
                 Server.getInstance().broadCastAction(performer.getNameWithGenus() + " starts to give " + source.getNameWithGenus() + " to " + target.getName() + ".", performer, 5);
                 performer.sendActionControl("Giving to " + target.getName(), true, actionTime);
             } else if (counter * 10 > actionTime) {
                 MissionTriggers.activateTriggers(performer, source, num, target.getWurmId(), action.currentSecond());
                 source.putInVoid();
                 target.getInventory().insertItem(source, true);
+                source.setLastOwnerId(target.getWurmId());
                 if (target.isHuman() || target.getModelName().contains("humanoid")) {
                     target.wearItems();
                 }
