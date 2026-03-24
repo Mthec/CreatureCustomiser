@@ -8,7 +8,7 @@ import java.sql.SQLException;
 import java.util.logging.Logger;
 
 public abstract class Database {
-    private static final Logger logger = Logger.getLogger(FaceSetterDatabase.class.getName());
+    private static final Logger logger = Logger.getLogger(Database.class.getName());
     private final String dbName;
     private String dbString = "";
     private boolean created = false;
